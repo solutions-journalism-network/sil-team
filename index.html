@@ -209,15 +209,6 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
       <select id="fCountry" aria-label="Filter by country"></select>
       <select id="fLanguage" aria-label="Filter by language"></select>
       <select id="fProject" aria-label="Filter by project"></select>
-      <select id="fSort" aria-label="Sort the list">
-        <option value="end">Sort: contract end date</option>
-        <option value="status">Sort: status</option>
-        <option value="name">Sort: name</option>
-        <option value="role">Sort: role</option>
-        <option value="location">Sort: location</option>
-        <option value="language">Sort: language</option>
-      </select>
-      <button class="btn" type="button" id="sortDir" aria-label="Reverse the sort order"></button>
     </div>
     </div>
 
@@ -469,11 +460,6 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 
   // ---------- sorting ----------
   // dir: 1 = ascending (A-Z, soonest first), -1 = descending (Z-A, latest first)
-  const SORT_LABELS = {
-    end:      ["Soonest first", "Latest first"],
-    status:   ["On contract first", "Past first"],
-    name:     ["A–Z", "Z–A"], role: ["A–Z", "Z–A"], location: ["A–Z", "Z–A"], language: ["A–Z", "Z–A"]
-  };
   function compare(a, b){
     const { key, dir } = state.sort, da = state.by[a.id], db = state.by[b.id];
     const byName = a.name.localeCompare(b.name);
@@ -495,8 +481,6 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   }
   function updateSortUI(){
     const { key, dir } = state.sort;
-    $("#fSort").value = key;
-    $("#sortDir").textContent = (dir === 1 ? "↑ " : "↓ ") + SORT_LABELS[key][dir === 1 ? 0 : 1];
     document.querySelectorAll(".cols button").forEach(b => {
       const on = b.dataset.sort === key;
       b.classList.toggle("on", on);
@@ -705,11 +689,12 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   [["#fRole","role"],["#fCountry","country"],["#fLanguage","language"],["#fProject","project"]].forEach(([sel, key]) => {
     $(sel).onchange = e => { state.filters[key] = e.target.value; render(); };
   });
-  $("#fSort").onchange = e => { state.sort = { key: e.target.value, dir: 1 }; render(); };
-  $("#sortDir").onclick = () => { state.sort.dir *= -1; render(); };
   document.querySelector(".cols").addEventListener("click", e => {
     const b = e.target.closest("[data-sort]"); if (!b) return;
-    state.sort = { key: b.dataset.sort, dir: state.sort.key === b.dataset.sort ? -state.sort.dir : 1 }; render();
+    const k = b.dataset.sort, s = state.sort;
+    // 1st click: A-Z. 2nd click: Z-A. 3rd click: back to the default (contract end date).
+    state.sort = s.key !== k ? { key: k, dir: 1 } : s.dir === 1 ? { key: k, dir: -1 } : { key: "end", dir: 1 };
+    render();
   });
   $("#clearBtn").onclick = () => {
     state.filters = { status: "All", role: "", country: "", language: "", project: "", noBio: false };
