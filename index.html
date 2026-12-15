@@ -7,20 +7,20 @@
 <title>Contractors · Solutions Insights Lab</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@1,500;1,700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* Look and feel follows solutionsinsightslab.org: black + teal, soft aqua hero, light grey surfaces,
    bold sans headlines with an italic serif accent word, small-radius buttons. */
 :root{
   --bg:#ffffff; --soft:#f2f2f2; --soft2:#e8e8e8; --ink:#000000; --ink2:#4d4d4d; --line:#d6d6d6;
-  --teal:#8AC6CC; --teal-hover:#74b6bd;
-  --hero:linear-gradient(180deg,#f3fafb 0%,#b7dde1 100%);
+  --teal:#2ec4cd; --teal-hover:#1fb0b9;
+  --hero:#d9f3f5;
   --warn-bg:#fff1cc; --warn-ink:#6b4a00; --bad-bg:#fde7e4; --bad-ink:#8a2a1f;
   /* status colours: bar + row tint + label text */
-  --on-bar:#8AC6CC;  --on-bg:#e7f4f5;  --on-ink:#1b5359;
+  --on-bar:#00a8b3;  --on-bg:#bff0f3;  --on-ink:#00474d;
   --up-bar:#e3a72f;  --up-bg:#fff5dc;   /* a contract that hasn't started yet */
-  --past-bar:#b3b3b3;--past-bg:#f2f2f2;--past-ink:#555555;
-  --none-bar:#d6d6d6;--none-bg:#ffffff;--none-ink:#6b6b6b;
+  --past-bar:#4d4d4d;--past-bg:#c2c2c2;--past-ink:#262626;
+  --none-bar:#ffffff;--none-bg:#ffffff;--none-ink:#6b6b6b;
   --r:6px;
   color-scheme: light;
 }
@@ -28,7 +28,7 @@
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Roboto,system-ui,-apple-system,"Segoe UI",sans-serif}
 h1,h2,h3,h4{margin:0;font-weight:700;letter-spacing:-.01em}
-em.accent{font-family:Lora,Georgia,serif;font-style:italic;font-weight:700;letter-spacing:0}
+em.accent{font-style:italic;font-weight:700}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:inherit;text-underline-offset:2px}
 [hidden]{display:none !important}
@@ -101,7 +101,7 @@ a{color:inherit;text-underline-offset:2px}
 .c-role{font-weight:700;font-size:1.02rem}
 .c-where,.c-lang{font-size:1rem}
 .dim{color:var(--ink2)}
-.s-past .c-where,.s-past .c-lang{color:var(--ink2)}
+.s-past .c-where,.s-past .c-lang{color:var(--past-ink)}
 .badge{display:inline-block;border-radius:4px;padding:.02rem .5rem;font-size:.76rem;font-weight:700}
 .badge.warn{background:var(--warn-bg);color:var(--warn-ink);box-shadow:inset 0 0 0 1px #e8c466}
 .badge.act{background:var(--teal);color:var(--ink)}
@@ -406,7 +406,8 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   }
 
   const NOBIO_SVG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="1.5" width="11" height="13" rx="1.5"/><path d="M5 5.5h6M5 8.5h6M5 11.5h3"/></svg>';
-  const noBio = (p) => !String(p.bio || "").trim();
+  const isInterviewer = (p) => p.roles.some(r => /^interviewers?$/i.test(String(r).trim()));
+  const noBio = (p) => isInterviewer(p) && !String(p.bio || "").trim();
   const statusKey = (s) => STATUS_KEY[s] || "other";
   const rowClass = (s) => ({ on:"s-on", past:"s-past", none:"s-none" }[statusKey(s)] || "s-other");
   const endingFlag = (d) => d.endsIn === null || d.endsIn > ENDING_SOON_DAYS || d.endsIn < 0 ? ""
@@ -441,16 +442,16 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
     const statuses = ["All", ...STATUS_ORDER, ...extra];
     $("#chips").innerHTML = statuses.map(s =>
       `<button class="chip" type="button" data-status="${esc(s)}" aria-pressed="${f.status === s}">${s === "All" ? "" : `<span class="sw ${statusKey(s)}"></span>`}${esc(s)}<span class="n">${s === "All" ? state.people.length : (counts[s] || 0)}</span></button>`).join("") +
-      `<button class="chip" type="button" id="noBioChip" aria-pressed="${!!f.noBio}">${NOBIO_SVG}No bio<span class="n">${state.people.filter(noBio).length}</span></button>`;
+      `<button class="chip" type="button" id="noBioChip" aria-pressed="${!!f.noBio}">${NOBIO_SVG}No interviewer bio<span class="n">${state.people.filter(noBio).length}</span></button>`;
     const opts = (label, vals, cur) => `<option value="">${label}</option>` + vals.map(v => `<option value="${esc(v)}"${v === cur ? " selected" : ""}>${esc(v)}</option>`).join("");
     const L = lists();
     $("#fRole").innerHTML = opts("All roles", L.roles, f.role);
     $("#fCountry").innerHTML = opts("All countries", L.countries, f.country);
     $("#fLanguage").innerHTML = opts("All languages", L.languages, f.language);
     $("#fProject").innerHTML = opts("All projects", uniq(state.people.flatMap(p => state.by[p.id].projects)), f.project);
-    const bits = state.people.length ? [`${counts["On contract"] || 0} on contract`, `${state.people.length} people`] : [];
+    const bits = [];
     if (state.unlinkedNames.length) bits.push(`In the Sheet, ${state.unlinkedNames.length === 1 ? "a contract doesn’t" : "contracts don’t"} match anyone in People: ${state.unlinkedNames.join(", ")}`);
-    $("#summary").textContent = bits.join(" · ");
+    $("#summary").textContent = bits.join(" · "); $("#summary").hidden = !bits.length;
         $("#addContractBtn").hidden = !state.people.length;
   }
 
@@ -478,7 +479,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
       <dl class="dl">
         ${row("Email", p.email ? `<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>` : "")}
         ${row("Phone", p.phone ? `<a href="tel:${esc(p.phone.replace(/[^\d+]/g, ""))}">${esc(p.phone)}</a>` : "")}
-        ${row("Bio", esc(p.bio) || '<span class="dim">No bio yet</span>')}
+        ${row("Bio", esc(p.bio) || (isInterviewer(p) ? '<span class="dim">No bio yet (needed for interview transcripts)</span>' : ""))}
         ${row("CV", cv)}
         ${row("Notes", linkify(p.notes))}
       </dl>
@@ -500,7 +501,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
       const where = [p.location, p.country].filter(Boolean).join(", ");
       return `<article class="item ${rowClass(d.status)}${open ? " open" : ""}">
         <button class="head" type="button" data-toggle="${esc(p.id)}" aria-expanded="${open}">
-          <span class="c c-name"><span class="nm">${esc(p.name)}</span><span class="statline"><span class="stat">${esc(d.status)}</span>${d.upcoming ? `<span class="badge up">Upcoming</span>` : ""}${endingFlag(d)}${noBio(p) ? `<span class="badge nobio" title="No bio yet" aria-label="No bio yet">${NOBIO_SVG}No bio</span>` : ""}</span></span>
+          <span class="c c-name"><span class="nm">${esc(p.name)}</span><span class="statline"><span class="stat">${esc(d.status)}</span>${d.upcoming ? `<span class="badge up">Upcoming</span>` : ""}${endingFlag(d)}${noBio(p) ? `<span class="badge nobio" title="This interviewer has no bio yet" aria-label="No interviewer bio">${NOBIO_SVG}No interviewer bio</span>` : ""}</span></span>
           <span class="c c-role">${esc(p.roles.join(", ")) || '<span class="dim">—</span>'}</span>
           <span class="c c-where">${esc(where) || '<span class="dim">—</span>'}</span>
           <span class="c c-lang">${esc(p.languages.join(", ")) || '<span class="dim">—</span>'}</span>
