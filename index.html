@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Contractors Database · Solutions Insights Lab</title>
+<title>Contractor Database · Solutions Insights Lab</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
@@ -47,7 +47,7 @@ a{color:inherit;text-underline-offset:2px}
 /* lock screen */
 .lock{min-height:100dvh;display:grid;place-items:center;padding:1.25rem;background:var(--hero)}
 .lockbox{width:min(420px,100%);display:grid;gap:1rem;background:#fff;border-radius:8px;padding:1.9rem;box-shadow:0 8px 30px rgba(0,0,0,.08)}
-.eyebrow{font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+.eyebrow{font-size:.9rem;font-weight:700;letter-spacing:0;color:var(--ink)}
 .lockbox h1{font-size:2.2rem;line-height:1.1}
 .field{display:grid;gap:.3rem;font-weight:500;font-size:.92rem}
 .field input,.field select,.field textarea{border:1px solid var(--line);border-radius:var(--r);padding:.6rem .75rem;background:#fff;font-weight:400;font-size:1rem;width:100%}
@@ -80,6 +80,11 @@ a{color:inherit;text-underline-offset:2px}
 .selects select{border:1px solid var(--line);border-radius:var(--r);padding:.55rem .65rem;background:#fff;width:100%}
 .controls{background:var(--bg);padding-bottom:.6rem}
 @media (min-width:721px) and (min-height:760px){.controls{position:sticky;top:0;z-index:5;padding-top:.6rem;margin-top:-.6rem;border-bottom:1px solid var(--line)}}
+.cols button{all:unset;cursor:pointer;display:inline-flex;gap:.35rem;align-items:center;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit}
+.cols button:hover,.cols button.on{color:var(--ink)}
+.cols button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.cols .ar{font-size:.65rem}
+.linkbtn{border:0;background:none;padding:0 0 0 .6rem;color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:2px;cursor:pointer;font-size:.92rem}
 .count{margin:1.1rem 0 .5rem;color:var(--ink2);font-size:.92rem}
 
 /* list: Name | Role | Location | Language, status shown by colour */
@@ -93,7 +98,7 @@ a{color:inherit;text-underline-offset:2px}
 .item.open{box-shadow:0 0 0 2px var(--ink)}
 .head{width:100%;text-align:left;background:none;border:0;padding:.85rem 1.1rem;cursor:pointer;align-items:start}
 .head:hover{background:rgba(0,0,0,.04)}
-.dates{display:block;font-size:.82rem;color:var(--ink2);margin-top:.15rem;font-weight:400}
+.dates{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;font-size:.82rem;color:var(--ink2);margin-top:.15rem;font-weight:400}
 .s-past .dates{color:var(--past-ink)}
 .roletags{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.3rem}
 .c{min-width:0;overflow-wrap:anywhere}
@@ -167,7 +172,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   <form class="lockbox" id="lockForm">
     <div>
       <div class="eyebrow">Solutions Insights Lab</div>
-      <h1>Contractors Database</h1>
+      <h1>Contractor Database</h1>
     </div>
     <label class="field">Team password
       <input id="pw" type="password" autocomplete="current-password" required>
@@ -182,7 +187,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
     <div class="inner top">
       <div>
         <div class="eyebrow">Solutions Insights Lab</div>
-        <h1>Contractors Database</h1>
+        <h1>Contractor Database</h1>
         <p class="sub" id="summary"></p>
       </div>
       <div class="actions">
@@ -205,16 +210,19 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
       <select id="fLanguage" aria-label="Filter by language"></select>
       <select id="fProject" aria-label="Filter by project"></select>
       <select id="fSort" aria-label="Sort the list">
+        <option value="end">Sort: contract end date</option>
         <option value="status">Sort: status</option>
         <option value="name">Sort: name</option>
-        <option value="end">Sort: contract end date</option>
         <option value="role">Sort: role</option>
+        <option value="location">Sort: location</option>
+        <option value="language">Sort: language</option>
       </select>
+      <button class="btn" type="button" id="sortDir" aria-label="Reverse the sort order"></button>
     </div>
     </div>
 
-    <p class="count" id="count" aria-live="polite"></p>
-    <div class="cols" aria-hidden="true"><span>Name</span><span>Role</span><span>Location</span><span>Language</span></div>
+    <p class="count"><span id="count" aria-live="polite"></span> <button class="linkbtn" type="button" id="clearBtn" hidden>Clear filters</button></p>
+    <div class="cols" role="group" aria-label="Sort by column"><button type="button" data-sort="name">Name<span class="ar"></span></button><button type="button" data-sort="role">Role<span class="ar"></span></button><button type="button" data-sort="location">Location<span class="ar"></span></button><button type="button" data-sort="language">Language<span class="ar"></span></button></div>
     <div class="list" id="list"></div>
   </main>
   <footer class="foot">Internal use only · Solutions Insights Lab</footer>
@@ -290,13 +298,13 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
   const linkify = (s) => esc(s).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
   const ENDING_SOON_DAYS = 60;                       // how early the "Ends in N days" flag appears
-  const STATUS_ORDER = ["On contract", "Past", "No contract"];
+  const STATUS_ORDER = ["On contract", "No contract", "Past"];
   const STATUS_KEY = { "On contract":"on", "Past":"past", "No contract":"none" };
 
   const state = {
     password: "", loaded: false, lastLoad: 0, unlinkedNames: [],
     people: [], contracts: [], by: {},
-    sort: "status",
+    sort: { key: "end", dir: 1 },
     filters: { status: "All", role: "", country: "", language: "", project: "", noBio: false },
     open: null, editingPerson: null, editingContract: null, editingPersonV: "", editingContractV: ""
   };
@@ -456,21 +464,47 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
         (!f.language || p.languages.includes(f.language)) &&
         (!f.project || d.projects.includes(f.project)) &&
         words.every(w => haystack(p).includes(w));
-    }).sort((a, b) => {
-      const da = state.by[a.id], db = state.by[b.id], byName = a.name.localeCompare(b.name);
-      if (state.sort === "name") return byName;
-      if (state.sort === "role") return (a.roles[0] || "~").localeCompare(b.roles[0] || "~") || byName;
-      if (state.sort === "end"){
-        // on contract (soonest end first), then past (most recent first), then no contract
-        const g = (d) => d.status === "On contract" ? 0 : d.status === "Past" ? 1 : 2;
-        if (g(da) !== g(db)) return g(da) - g(db);
-        if (g(da) === 0) return da.dateKey.localeCompare(db.dateKey) || byName;
-        if (g(da) === 1) return db.dateKey.localeCompare(da.dateKey) || byName;
-        return byName;
-      }
-      return rank(da.status) - rank(db.status) || byName;
+    }).sort(compare);
+  }
+
+  // ---------- sorting ----------
+  // dir: 1 = ascending (A-Z, soonest first), -1 = descending (Z-A, latest first)
+  const SORT_LABELS = {
+    end:      ["Soonest first", "Latest first"],
+    status:   ["On contract first", "Past first"],
+    name:     ["A–Z", "Z–A"], role: ["A–Z", "Z–A"], location: ["A–Z", "Z–A"], language: ["A–Z", "Z–A"]
+  };
+  function compare(a, b){
+    const { key, dir } = state.sort, da = state.by[a.id], db = state.by[b.id];
+    const byName = a.name.localeCompare(b.name);
+    const group = (d) => d.status === "On contract" ? 0 : d.status === "No contract" ? 1 : 2;
+    const text = (x, y) => {                       // empty values always go last
+      if (!x && !y) return 0; if (!x) return 1; if (!y) return -1;
+      return dir * x.localeCompare(y);
+    };
+    if (key === "name") return dir * byName;
+    if (key === "role") return text(a.roles[0], b.roles[0]) || byName;
+    if (key === "language") return text(a.languages[0], b.languages[0]) || byName;
+    if (key === "location") return text(a.country, b.country) || text(a.location, b.location) || byName;
+    if (key === "status") return dir * (group(da) - group(db)) || byName;
+    // "end": on contract, then no contract, then past. Direction flips the dates inside each group.
+    if (group(da) !== group(db)) return group(da) - group(db);
+    if (group(da) === 0) return dir * da.dateKey.localeCompare(db.dateKey) || byName;
+    if (group(da) === 2) return -dir * da.dateKey.localeCompare(db.dateKey) || byName;   // past: most recent first
+    return byName;
+  }
+  function updateSortUI(){
+    const { key, dir } = state.sort;
+    $("#fSort").value = key;
+    $("#sortDir").textContent = (dir === 1 ? "↑ " : "↓ ") + SORT_LABELS[key][dir === 1 ? 0 : 1];
+    document.querySelectorAll(".cols button").forEach(b => {
+      const on = b.dataset.sort === key;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-sort", on ? (dir === 1 ? "ascending" : "descending") : "none");
+      b.querySelector(".ar").textContent = on ? (dir === 1 ? "▲" : "▼") : "";
     });
   }
+  const filtersOn = () => { const f = state.filters; return f.status !== "All" || f.role || f.country || f.language || f.project || f.noBio || $("#q").value.trim(); };
 
   function renderControls(){
     const f = state.filters, counts = {};
@@ -529,6 +563,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   function renderList(){
     const items = filtered();
     $("#count").textContent = `${items.length} of ${state.people.length} contractors`;
+    $("#clearBtn").hidden = !filtersOn();
     if (!items.length){
       $("#list").innerHTML = `<div class="empty"><h2>${state.people.length ? "No one matches that" : "No contractors yet"}</h2><p>${state.people.length ? "Try fewer words or clear the filters." : "Add the first one with the button above."}</p></div>`;
       return;
@@ -538,7 +573,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
       const where = [p.location, p.country].filter(Boolean).join(", ");
       return `<article class="item ${rowClass(d.status)}${open ? " open" : ""}">
         <button class="head" type="button" data-toggle="${esc(p.id)}" aria-expanded="${open}">
-          <span class="c c-name"><span class="nm">${esc(p.name)}</span><span class="statline"><span class="stat">${esc(d.status)}</span>${d.upcoming ? `<span class="badge up">Upcoming</span>` : ""}${endingFlag(d)}</span>${d.dateText ? `<span class="dates">${esc(d.dateText)}</span>` : ""}</span>
+          <span class="c c-name"><span class="nm">${esc(p.name)}</span><span class="statline"><span class="stat">${esc(d.status)}</span>${d.upcoming ? `<span class="badge up">Upcoming</span>` : ""}</span>${d.dateText ? `<span class="dates">${esc(d.dateText)}${endingFlag(d)}</span>` : ""}</span>
           <span class="c c-role">${esc(p.roles.join(", ")) || '<span class="dim">—</span>'}${noBio(p) ? `<span class="roletags"><span class="badge nobio" title="This interviewer has no bio yet" aria-label="No interviewer bio">${NOBIO_SVG}No interviewer bio</span></span>` : ""}</span>
           <span class="c c-where">${esc(where) || '<span class="dim">—</span>'}</span>
           <span class="c c-lang">${esc(p.languages.join(", ")) || '<span class="dim">—</span>'}</span>
@@ -546,7 +581,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
     }).join("");
   }
 
-  function render(){ if (!state.loaded) return; derive(); renderControls(); renderList(); }
+  function render(){ if (!state.loaded) return; derive(); renderControls(); updateSortUI(); renderList(); }
 
   // ---------- add / edit a person ----------
   const P_TEXT = ["name", "location", "country", "email", "phone", "bio", "cvLink", "notes"];
@@ -670,7 +705,16 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   [["#fRole","role"],["#fCountry","country"],["#fLanguage","language"],["#fProject","project"]].forEach(([sel, key]) => {
     $(sel).onchange = e => { state.filters[key] = e.target.value; render(); };
   });
-  $("#fSort").onchange = e => { state.sort = e.target.value; render(); };
+  $("#fSort").onchange = e => { state.sort = { key: e.target.value, dir: 1 }; render(); };
+  $("#sortDir").onclick = () => { state.sort.dir *= -1; render(); };
+  document.querySelector(".cols").addEventListener("click", e => {
+    const b = e.target.closest("[data-sort]"); if (!b) return;
+    state.sort = { key: b.dataset.sort, dir: state.sort.key === b.dataset.sort ? -state.sort.dir : 1 }; render();
+  });
+  $("#clearBtn").onclick = () => {
+    state.filters = { status: "All", role: "", country: "", language: "", project: "", noBio: false };
+    $("#q").value = ""; render(); $("#q").focus();
+  };
   $("#q").addEventListener("input", renderList);
   $("#list").addEventListener("click", e => {
     const t = e.target.closest("[data-toggle]");
