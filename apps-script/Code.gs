@@ -12,7 +12,7 @@
  *   PASSWORD       (required) the team password. Everyone who has it can
  *                  view, add, edit and delete. (There is no view-only mode.)
  *
- * Email and phone columns stay in the Sheet. They are never sent to the website.
+ * Email and phone are shown on each person's card. Anyone with the password can see and edit them.
  *
  * In the Sheet, the "Contractors" menu has: Check data, Refresh the website's data, Set up.
  */
@@ -30,7 +30,7 @@ const PEOPLE = {
   ],
   list: ["roles", "languages"],
   dates: [],
-  hidden: ["email", "phone"],                 // stay in the Sheet only, never sent to the website
+  hidden: [],                                 // fields listed here would stay in the Sheet only
   managed: ["id"]                             // set by the script
 };
 
@@ -128,7 +128,7 @@ function dataReport_() {
   const none = d.people.filter(function (p) { return !withContract[p.id]; }).map(function (p) { return p.name; });
   const text = (issues.length ? issues.join("\n\n") : "No problems found.") +
     "\n\n" + d.people.length + " people, " + d.contracts.length + " contracts" +
-    (none.length ? " (" + none.length + " people have no contract yet and show as Prospect)." : ".");
+    (none.length ? " (" + none.length + " people have no contract yet and show as Past)." : ".");
   return text;
 }
 
