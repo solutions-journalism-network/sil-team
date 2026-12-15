@@ -9,9 +9,8 @@
  *
  * Passwords are NOT stored in this file. Set them under
  * Project Settings > Script Properties:
- *   PASSWORD       (required) the team password: lets people view the list
- *   EDIT_PASSWORD  (optional) if set, only this password can add/edit/delete.
- *                  If left out, everyone with PASSWORD can edit.
+ *   PASSWORD       (required) the team password. Everyone who has it can
+ *                  view, add, edit and delete. (There is no view-only mode.)
  *
  * Email and phone columns stay in the Sheet. They are never sent to the website.
  *
@@ -57,7 +56,7 @@ const CACHE_SECONDS = 600;  // the website's data is kept ready for up to 10 min
 
 function onOpen() {
   SpreadsheetApp.getUi().createMenu("Contractors")
-    .addItem("Check data", "checkData")
+    .addItem("Check data", "checkDataMenu")
     .addItem("Refresh the website's data", "refreshSite")
     .addItem("Set up (run once)", "setup")
     .addToUi();
@@ -91,8 +90,18 @@ function onEdit(e) {
   } catch (err) { /* simple triggers have limited permissions: the 10-minute cache expiry is the backstop */ }
 }
 
-/** Lists things worth fixing. Run from the Contractors menu. */
+/** From the Contractors menu in the Sheet: shows the results in a popup (click OK to close it). */
+function checkDataMenu() {
+  SpreadsheetApp.getUi().alert("Data check", dataReport_(), SpreadsheetApp.getUi().ButtonSet.OK);
+}
+
+/** From the Apps Script editor: writes the results to the Execution log. No popup, so it finishes by itself. */
 function checkData() {
+  Logger.log(dataReport_());
+}
+
+/** Lists things worth fixing. */
+function dataReport_() {
   const d = freshData_(false);
   const issues = [];
   const list = function (title, names) {
@@ -120,8 +129,7 @@ function checkData() {
   const text = (issues.length ? issues.join("\n\n") : "No problems found.") +
     "\n\n" + d.people.length + " people, " + d.contracts.length + " contracts" +
     (none.length ? " (" + none.length + " people have no contract yet and show as Prospect)." : ".");
-  Logger.log(text);
-  try { SpreadsheetApp.getUi().alert("Data check", text, SpreadsheetApp.getUi().ButtonSet.OK); } catch (err) { /* not run from the Sheet */ }
+  return text;
 }
 
 // ---------- web app ----------
@@ -139,7 +147,6 @@ function doPost(e) {
     const writes = ["savePerson", "deletePerson", "saveContract", "deleteContract"];
     if (req.action === "list") return json_(reply_(auth, getData_()));
     if (writes.indexOf(req.action) < 0) return json_({ ok: false, error: "unknown_action" });
-    if (!auth.canWrite) return json_({ ok: false, error: "read_only" });
 
     return json_(withLock_(function () {
       const cur = freshData_(true);                 // read straight from the Sheet, not the cache
@@ -158,7 +165,7 @@ function doPost(e) {
     const msg = String(err && err.message);
     if (msg === "busy") return json_({ ok: false, error: "busy" });
     if (msg === "conflict") {
-      const latest = reply_({ canWrite: true }, getData_());   // the newest data rides along so the page can refresh
+      const latest = reply_(auth, getData_());   // the newest data rides along so the page can refresh
       latest.ok = false;
       latest.error = "conflict";
       return json_(latest);
@@ -169,10 +176,10 @@ function doPost(e) {
 
 function reply_(auth, d, id) {
   return {
-    ok: true, canWrite: !!auth.canWrite, id: id,
+    ok: true, id: id,
     people: d.people, contracts: d.contracts,
     unlinked: d.unlinkedNames.length,
-    unlinkedNames: auth.canWrite ? d.unlinkedNames.slice(0, 5) : []
+    unlinkedNames: d.unlinkedNames.slice(0, 5)
   };
 }
 
@@ -198,13 +205,11 @@ function checkPassword_(pw) {
   if (fails >= MAX_FAILS) return { ok: false, error: "locked" };
 
   const props = PropertiesService.getScriptProperties();
-  const viewPw = props.getProperty("PASSWORD");
-  const editPw = props.getProperty("EDIT_PASSWORD");
-  if (!viewPw) return { ok: false, error: "not_configured" };
+  const teamPw = props.getProperty("PASSWORD");
+  if (!teamPw) return { ok: false, error: "not_configured" };
 
   const given = String(pw || "");
-  if (editPw && given === editPw) return { ok: true, canWrite: true };
-  if (given === viewPw) return { ok: true, canWrite: !editPw };
+  if (given === teamPw) return { ok: true };
 
   cache.put("fails", String(fails + 1), LOCK_MINUTES * 60);
   Utilities.sleep(800);

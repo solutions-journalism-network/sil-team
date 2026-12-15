@@ -18,7 +18,7 @@
   --warn-bg:#fff1cc; --warn-ink:#6b4a00; --bad-bg:#fde7e4; --bad-ink:#8a2a1f;
   /* status colours: bar + row tint + label text */
   --on-bar:#8AC6CC;  --on-bg:#e7f4f5;  --on-ink:#1b5359;
-  --get-bar:#e3a72f; --get-bg:#fff5dc; --get-ink:#6b4a00;
+  --up-bar:#e3a72f;  --up-bg:#fff5dc;   /* a contract that hasn't started yet */
   --pro-bar:#6f7fa3; --pro-bg:#f1f3f9; --pro-ink:#34436a;
   --past-bar:#b3b3b3;--past-bg:#f2f2f2;--past-ink:#555555;
   --r:6px;
@@ -76,7 +76,7 @@ a{color:inherit;text-underline-offset:2px}
 .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
 .chip[aria-pressed="true"] .n{color:#cfcfcf}
 .sw{display:inline-block;width:.75rem;height:.75rem;border-radius:3px;margin-right:.45rem;background:var(--ink2)}
-.sw.on{background:var(--on-bar)} .sw.getting{background:var(--get-bar)} .sw.prospect{background:var(--pro-bar)} .sw.past{background:var(--past-bar)}
+.sw.on{background:var(--on-bar)} .sw.prospect{background:var(--pro-bar)} .sw.past{background:var(--past-bar)}
 .selects{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem;margin-top:.8rem}
 .selects select{border:1px solid var(--line);border-radius:var(--r);padding:.55rem .65rem;background:#fff;width:100%}
 .count{margin:1.1rem 0 .5rem;color:var(--ink2);font-size:.92rem}
@@ -87,7 +87,6 @@ a{color:inherit;text-underline-offset:2px}
 .list{display:grid;gap:.55rem}
 .item{border-radius:var(--r);border-left:6px solid var(--past-bar);background:var(--past-bg);overflow:hidden}
 .item.s-on{border-left-color:var(--on-bar);background:var(--on-bg)}
-.item.s-getting{border-left-color:var(--get-bar);background:var(--get-bg)}
 .item.s-prospect{border-left-color:var(--pro-bar);background:var(--pro-bg)}
 .item.s-past{border-left-color:var(--past-bar);background:var(--past-bg)}
 .item.open{box-shadow:0 0 0 2px var(--ink)}
@@ -97,7 +96,7 @@ a{color:inherit;text-underline-offset:2px}
 .nm{display:block;font-size:1.12rem;font-weight:700;line-height:1.25}
 .statline{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap;margin-top:.2rem}
 .stat{font-size:.72rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
-.s-on .stat{color:var(--on-ink)} .s-getting .stat{color:var(--get-ink)} .s-prospect .stat{color:var(--pro-ink)} .s-past .stat,.s-other .stat{color:var(--past-ink)}
+.s-on .stat{color:var(--on-ink)} .s-prospect .stat{color:var(--pro-ink)} .s-past .stat,.s-other .stat{color:var(--past-ink)}
 .c-role{font-weight:700;font-size:1.02rem}
 .c-where,.c-lang{font-size:1rem}
 .dim{color:var(--ink2)}
@@ -118,7 +117,7 @@ a{color:inherit;text-underline-offset:2px}
 .chead h4{font-size:1rem}
 .contract{border:1px solid var(--line);border-left:5px solid var(--past-bar);border-radius:var(--r);padding:.7rem .9rem;margin-top:.5rem;background:#fff}
 .contract.active{border-left-color:var(--on-bar);background:var(--on-bg)}
-.contract.upcoming{border-left-color:var(--get-bar);background:var(--get-bg)}
+.contract.upcoming{border-left-color:var(--up-bar);background:var(--up-bg)}
 .cr1{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
 .cr1 strong{font-size:.98rem}
 .contract .dl{grid-template-columns:100px 1fr;margin-top:.5rem}
@@ -180,7 +179,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
         <p class="sub" id="summary"></p>
       </div>
       <div class="actions">
-        <button class="btn primary" id="addBtn" hidden>+ Add contractor</button>
+        <button class="btn primary" id="addBtn">+ Add contractor</button>
         <button class="btn primary" id="addContractBtn" hidden>+ Add contract</button>
         <button class="btn" id="logoutBtn">Log out</button>
       </div>
@@ -272,11 +271,11 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
   const linkify = (s) => esc(s).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
   const ENDING_SOON_DAYS = 60;                       // how early the "Ends in N days" flag appears
-  const STATUS_ORDER = ["On contract", "Getting on contract", "Prospect", "Past"];
-  const STATUS_KEY = { "On contract":"on", "Getting on contract":"getting", "Prospect":"prospect", "Past":"past" };
+  const STATUS_ORDER = ["On contract", "Prospect", "Past"];
+  const STATUS_KEY = { "On contract":"on", "Prospect":"prospect", "Past":"past" };
 
   const state = {
-    password: "", canWrite: false, loaded: false, lastLoad: 0, unlinkedNames: [],
+    password: "", loaded: false, lastLoad: 0, unlinkedNames: [],
     people: [], contracts: [], by: {},
     filters: { status: "All", role: "", country: "", language: "", project: "" },
     open: null, editingPerson: null, editingContract: null, editingPersonV: "", editingContractV: ""
@@ -333,7 +332,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
       data = await res.json();
     } catch { throw apiError("network"); }
     if (data && data.people){   // fresh data also comes back with a "conflict", so the screen stays up to date
-      state.canWrite = !!data.canWrite; state.people = data.people; state.contracts = data.contracts || [];
+      state.people = data.people; state.contracts = data.contracts || [];
       state.unlinkedNames = data.unlinkedNames || []; state.loaded = true; state.lastLoad = Date.now();
     }
     if (!data || !data.ok) throw apiError((data && data.error) || "server_error");
@@ -343,7 +342,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   function showApp(){ $("#lock").hidden = true; $("#app").hidden = false; render(); }
 
   function showLock(msg){
-    state.password = ""; state.people = []; state.contracts = []; state.by = {}; state.canWrite = false; state.loaded = false; state.open = null;
+    state.password = ""; state.people = []; state.contracts = []; state.by = {}; state.loaded = false; state.open = null;
     state.filters = { status: "All", role: "", country: "", language: "", project: "" };
     store.set("");
     $("#dlg").close(); $("#cdlg").close();
@@ -366,7 +365,6 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
       return "";
     }
     if (err.code === "busy") return LOCK_MSG.busy;
-    if (err.code === "read_only"){ state.canWrite = false; render(); return "You don’t have permission to change this list."; }
     if (err.code === "bad_password" || err.code === "locked"){ showLock(err.code === "locked" ? LOCK_MSG.locked : "The password was changed. Enter the new one."); return ""; }
     if (err.code === "server_error") return `Couldn’t ${verb}. Check the entries and try again.`;
     return `Couldn’t ${verb}. Check your connection and try again.`;
@@ -392,14 +390,14 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
       d.active = d.contracts.filter(c => isActive(c, today));
       const upcoming = d.contracts.some(c => c.start && c.start > today);
       d.projects = [...new Set(d.contracts.flatMap(c => c.projects))];
-      d.status = d.active.length ? "On contract" : upcoming ? "Getting on contract" : d.contracts.length ? "Past" : "Prospect";
-      if (d.status === "On contract" && d.active.every(c => c.end)) d.endsIn = daysUntil(d.active.map(c => c.end).sort().pop());
+      d.status = d.active.length || upcoming ? "On contract" : d.contracts.length ? "Past" : "Prospect";
+      if (d.active.length && d.active.every(c => c.end)) d.endsIn = daysUntil(d.active.map(c => c.end).sort().pop());
     });
     state.by = by;
   }
 
   const statusKey = (s) => STATUS_KEY[s] || "other";
-  const rowClass = (s) => ({ on:"s-on", getting:"s-getting", prospect:"s-prospect", past:"s-past" }[statusKey(s)] || "s-other");
+  const rowClass = (s) => ({ on:"s-on", prospect:"s-prospect", past:"s-past" }[statusKey(s)] || "s-other");
   const endingFlag = (d) => d.endsIn === null || d.endsIn > ENDING_SOON_DAYS || d.endsIn < 0 ? ""
     : `<span class="badge warn">${d.endsIn === 0 ? "Ends today" : `Ends in ${d.endsIn} day${d.endsIn === 1 ? "" : "s"}`}</span>`;
 
@@ -439,10 +437,9 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
     $("#fLanguage").innerHTML = opts("All languages", L.languages, f.language);
     $("#fProject").innerHTML = opts("All projects", uniq(state.people.flatMap(p => state.by[p.id].projects)), f.project);
     const bits = state.people.length ? [`${counts["On contract"] || 0} on contract`, `${state.people.length} people`] : [];
-    if (state.canWrite && state.unlinkedNames.length) bits.push(`In the Sheet, ${state.unlinkedNames.length === 1 ? "a contract doesn’t" : "contracts don’t"} match anyone in People: ${state.unlinkedNames.join(", ")}`);
+    if (state.unlinkedNames.length) bits.push(`In the Sheet, ${state.unlinkedNames.length === 1 ? "a contract doesn’t" : "contracts don’t"} match anyone in People: ${state.unlinkedNames.join(", ")}`);
     $("#summary").textContent = bits.join(" · ");
-    $("#addBtn").hidden = !state.canWrite;
-    $("#addContractBtn").hidden = !state.canWrite || !state.people.length;
+        $("#addContractBtn").hidden = !state.people.length;
   }
 
   function contractHtml(c, today){
@@ -457,7 +454,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
       <div class="cr1"><strong>${esc(label)}</strong>${badge}${flag}</div>
       ${c.projects.length ? `<div class="tags">${c.projects.map(x => `<span class="tag">${esc(x)}</span>`).join("")}</div>` : ""}
       <dl class="dl">${row("Payment terms", linkify(c.payTerms))}${row("Notes", linkify(c.notes))}</dl>
-      ${state.canWrite ? `<div class="cacts"><button class="btn teal sm" data-act="edit-contract" data-id="${esc(c.id)}">Edit</button><button class="btn danger sm" data-act="del-contract" data-id="${esc(c.id)}">Delete</button></div>` : ""}
+      <div class="cacts"><button class="btn teal sm" data-act="edit-contract" data-id="${esc(c.id)}">Edit</button><button class="btn danger sm" data-act="del-contract" data-id="${esc(c.id)}">Delete</button></div>
     </div>`;
   }
 
@@ -471,9 +468,9 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
         ${row("CV", cv)}
         ${row("Notes", linkify(p.notes))}
       </dl>
-      <div class="chead"><h4>Contracts (${d.contracts.length})</h4>${state.canWrite ? `<button class="btn teal sm" data-act="add-contract" data-id="${esc(p.id)}">+ Add contract</button>` : ""}</div>
+      <div class="chead"><h4>Contracts (${d.contracts.length})</h4><button class="btn teal sm" data-act="add-contract" data-id="${esc(p.id)}">+ Add contract</button></div>
       ${d.contracts.length ? d.contracts.map(c => contractHtml(c, today)).join("") : `<p class="none">No contracts yet.</p>`}
-      ${state.canWrite ? `<div class="dacts"><button class="btn teal" data-act="edit-person" data-id="${esc(p.id)}">Edit contractor</button><button class="btn danger" data-act="del-person" data-id="${esc(p.id)}">Delete contractor</button></div>` : ""}
+      <div class="dacts"><button class="btn teal" data-act="edit-person" data-id="${esc(p.id)}">Edit contractor</button><button class="btn danger" data-act="del-person" data-id="${esc(p.id)}">Delete contractor</button></div>
     </div>`;
   }
 
@@ -481,7 +478,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
     const items = filtered();
     $("#count").textContent = `${items.length} of ${state.people.length} contractors`;
     if (!items.length){
-      $("#list").innerHTML = `<div class="empty"><h2>${state.people.length ? "No one matches that" : "No contractors yet"}</h2><p>${state.people.length ? "Try fewer words or clear the filters." : (state.canWrite ? "Add the first one with the button above." : "")}</p></div>`;
+      $("#list").innerHTML = `<div class="empty"><h2>${state.people.length ? "No one matches that" : "No contractors yet"}</h2><p>${state.people.length ? "Try fewer words or clear the filters." : "Add the first one with the button above."}</p></div>`;
       return;
     }
     $("#list").innerHTML = items.map(p => {
