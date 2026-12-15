@@ -4,23 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Contractors · Solutions Insights Lab</title>
+<title>Contractors Database · Solutions Insights Lab</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* Look and feel follows solutionsinsightslab.org: black + teal, soft aqua hero, light grey surfaces,
-   bold sans headlines with an italic serif accent word, small-radius buttons. */
+   bold sans headlines, small-radius buttons. */
 :root{
   --bg:#ffffff; --soft:#f2f2f2; --soft2:#e8e8e8; --ink:#000000; --ink2:#4d4d4d; --line:#d6d6d6;
-  --teal:#2ec4cd; --teal-hover:#1fb0b9;
-  --hero:#d9f3f5;
+  --teal:#5fa8b0; --teal-hover:#4d949c;
+  --hero:#e4eff0;
   --warn-bg:#fff1cc; --warn-ink:#6b4a00; --bad-bg:#fde7e4; --bad-ink:#8a2a1f;
   /* status colours: bar + row tint + label text */
-  --on-bar:#00a8b3;  --on-bg:#bff0f3;  --on-ink:#00474d;
+  --on-bar:#2f7f88;  --on-bg:#d3e8ea;  --on-ink:#12464d;
   --up-bar:#e3a72f;  --up-bg:#fff5dc;   /* a contract that hasn't started yet */
   --past-bar:#4d4d4d;--past-bg:#c2c2c2;--past-ink:#262626;
-  --none-bar:#ffffff;--none-bg:#ffffff;--none-ink:#6b6b6b;
+  --none-bar:#e2e2e2;--none-bg:#ffffff;--none-ink:#6b6b6b;
   --r:6px;
   color-scheme: light;
 }
@@ -28,7 +28,6 @@
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Roboto,system-ui,-apple-system,"Segoe UI",sans-serif}
 h1,h2,h3,h4{margin:0;font-weight:700;letter-spacing:-.01em}
-em.accent{font-style:italic;font-weight:700}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:inherit;text-underline-offset:2px}
 [hidden]{display:none !important}
@@ -79,20 +78,24 @@ a{color:inherit;text-underline-offset:2px}
 .sw.on{background:var(--on-bar)} .sw.past{background:var(--past-bar)} .sw.none{background:#fff;box-shadow:inset 0 0 0 2px var(--none-bar)}
 .selects{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem;margin-top:.8rem}
 .selects select{border:1px solid var(--line);border-radius:var(--r);padding:.55rem .65rem;background:#fff;width:100%}
+.controls{background:var(--bg);padding-bottom:.6rem}
+@media (min-width:721px) and (min-height:760px){.controls{position:sticky;top:0;z-index:5;padding-top:.6rem;margin-top:-.6rem;border-bottom:1px solid var(--line)}}
 .count{margin:1.1rem 0 .5rem;color:var(--ink2);font-size:.92rem}
 
 /* list: Name | Role | Location | Language, status shown by colour */
 .cols,.head{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.5fr) minmax(0,1.6fr) minmax(0,1.1fr);gap:.3rem 1.1rem}
 .cols{padding:0 1.1rem 0 calc(6px + 1.1rem);font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);margin-bottom:.35rem}
 .list{display:grid;gap:.55rem}
-.item{border-radius:var(--r);border-left:6px solid var(--past-bar);background:var(--past-bg);overflow:hidden}
-.item.s-on{border-left-color:var(--on-bar);background:var(--on-bg)}
+.item{border-radius:var(--r);border:1px solid var(--line);border-left:6px solid var(--past-bar);background:#fff;overflow:hidden}
+.item.s-on{border-left-color:var(--on-bar);background:#fff}
 .item.s-past{border-left-color:var(--past-bar);background:var(--past-bg)}
-.item.s-none{border-left-color:var(--none-bar);background:var(--none-bg);box-shadow:inset 0 0 0 1px var(--line)}
-.item.s-none.open{box-shadow:0 0 0 2px var(--ink)}
+.item.s-none{border-left-color:var(--none-bar);background:#fff}
 .item.open{box-shadow:0 0 0 2px var(--ink)}
 .head{width:100%;text-align:left;background:none;border:0;padding:.85rem 1.1rem;cursor:pointer;align-items:start}
 .head:hover{background:rgba(0,0,0,.04)}
+.dates{display:block;font-size:.82rem;color:var(--ink2);margin-top:.15rem;font-weight:400}
+.s-past .dates{color:var(--past-ink)}
+.roletags{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.3rem}
 .c{min-width:0;overflow-wrap:anywhere}
 .nm{display:block;font-size:1.12rem;font-weight:700;line-height:1.25}
 .statline{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap;margin-top:.2rem}
@@ -164,7 +167,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   <form class="lockbox" id="lockForm">
     <div>
       <div class="eyebrow">Solutions Insights Lab</div>
-      <h1>Our <em class="accent">contractors</em></h1>
+      <h1>Contractors Database</h1>
     </div>
     <label class="field">Team password
       <input id="pw" type="password" autocomplete="current-password" required>
@@ -179,7 +182,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
     <div class="inner top">
       <div>
         <div class="eyebrow">Solutions Insights Lab</div>
-        <h1>Our <em class="accent">contractors</em></h1>
+        <h1>Contractors Database</h1>
         <p class="sub" id="summary"></p>
       </div>
       <div class="actions">
@@ -191,6 +194,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   </header>
 
   <main class="wrap">
+    <div class="controls" id="controls">
     <div class="search">
       <input id="q" type="search" placeholder="Search by name, role, place, language, project… (try “videographer Ethiopia”)" aria-label="Search contractors" autocomplete="off">
     </div>
@@ -200,6 +204,13 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
       <select id="fCountry" aria-label="Filter by country"></select>
       <select id="fLanguage" aria-label="Filter by language"></select>
       <select id="fProject" aria-label="Filter by project"></select>
+      <select id="fSort" aria-label="Sort the list">
+        <option value="status">Sort: status</option>
+        <option value="name">Sort: name</option>
+        <option value="end">Sort: contract end date</option>
+        <option value="role">Sort: role</option>
+      </select>
+    </div>
     </div>
 
     <p class="count" id="count" aria-live="polite"></p>
@@ -273,7 +284,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 <script>
 (() => {
   // ---- The one line to edit: paste your Apps Script web app URL (it ends in /exec) ----
-  const API_URL = "https://script.google.com/macros/s/AKfycbz_nDReG_PVrkHZbtfSK9sE1GqE76AoQbHjYPSJw-QVgum-u8UFaRCmm3Wp3-x2IlU52A/exec";
+  const API_URL = "ttps://script.google.com/macros/s/AKfycbz_nDReG_PVrkHZbtfSK9sE1GqE76AoQbHjYPSJw-QVgum-u8UFaRCmm3Wp3-x2IlU52A/exec";
 
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
@@ -285,6 +296,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   const state = {
     password: "", loaded: false, lastLoad: 0, unlinkedNames: [],
     people: [], contracts: [], by: {},
+    sort: "status",
     filters: { status: "All", role: "", country: "", language: "", project: "", noBio: false },
     open: null, editingPerson: null, editingContract: null, editingPersonV: "", editingContractV: ""
   };
@@ -390,7 +402,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 
   function derive(){
     const today = todayISO(), by = {};
-    state.people.forEach(p => { by[p.id] = { contracts: [], active: [], projects: [], status: "", upcoming: false, endsIn: null }; });
+    state.people.forEach(p => { by[p.id] = { contracts: [], active: [], projects: [], status: "", upcoming: false, dateText: "", dateKey: "", endsIn: null }; });
     state.contracts.forEach(c => { if (by[c.personId]) by[c.personId].contracts.push(c); });
     state.people.forEach(p => {
       const d = by[p.id];
@@ -400,6 +412,18 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
       d.projects = [...new Set(d.contracts.flatMap(c => c.projects))];
       d.status = d.active.length || upcoming ? "On contract" : d.contracts.length ? "Past" : "No contract";
       d.upcoming = !d.active.length && upcoming;
+      d.dateText = ""; d.dateKey = "";
+      if (d.active.length){
+        const ends = d.active.map(c => c.end).filter(Boolean).sort();
+        if (ends.length < d.active.length){ d.dateText = "No end date"; d.dateKey = "9999-99-99"; }
+        else { d.dateText = "Ends " + dateLabel(ends[ends.length - 1]); d.dateKey = ends[ends.length - 1]; }
+      } else if (upcoming){
+        const st = d.contracts.filter(c => c.start && c.start > today).map(c => c.start).sort()[0];
+        d.dateText = "Starts " + dateLabel(st); d.dateKey = st;
+      } else if (d.contracts.length){
+        const ends = d.contracts.map(c => c.end || c.start || "").filter(Boolean).sort();
+        if (ends.length){ d.dateText = "Ended " + dateLabel(ends[ends.length - 1]); d.dateKey = ends[ends.length - 1]; }
+      }
       if (d.active.length && d.active.every(c => c.end)) d.endsIn = daysUntil(d.active.map(c => c.end).sort().pop());
     });
     state.by = by;
@@ -432,7 +456,20 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
         (!f.language || p.languages.includes(f.language)) &&
         (!f.project || d.projects.includes(f.project)) &&
         words.every(w => haystack(p).includes(w));
-    }).sort((a, b) => rank(state.by[a.id].status) - rank(state.by[b.id].status) || a.name.localeCompare(b.name));
+    }).sort((a, b) => {
+      const da = state.by[a.id], db = state.by[b.id], byName = a.name.localeCompare(b.name);
+      if (state.sort === "name") return byName;
+      if (state.sort === "role") return (a.roles[0] || "~").localeCompare(b.roles[0] || "~") || byName;
+      if (state.sort === "end"){
+        // on contract (soonest end first), then past (most recent first), then no contract
+        const g = (d) => d.status === "On contract" ? 0 : d.status === "Past" ? 1 : 2;
+        if (g(da) !== g(db)) return g(da) - g(db);
+        if (g(da) === 0) return da.dateKey.localeCompare(db.dateKey) || byName;
+        if (g(da) === 1) return db.dateKey.localeCompare(da.dateKey) || byName;
+        return byName;
+      }
+      return rank(da.status) - rank(db.status) || byName;
+    });
   }
 
   function renderControls(){
@@ -501,8 +538,8 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
       const where = [p.location, p.country].filter(Boolean).join(", ");
       return `<article class="item ${rowClass(d.status)}${open ? " open" : ""}">
         <button class="head" type="button" data-toggle="${esc(p.id)}" aria-expanded="${open}">
-          <span class="c c-name"><span class="nm">${esc(p.name)}</span><span class="statline"><span class="stat">${esc(d.status)}</span>${d.upcoming ? `<span class="badge up">Upcoming</span>` : ""}${endingFlag(d)}${noBio(p) ? `<span class="badge nobio" title="This interviewer has no bio yet" aria-label="No interviewer bio">${NOBIO_SVG}No interviewer bio</span>` : ""}</span></span>
-          <span class="c c-role">${esc(p.roles.join(", ")) || '<span class="dim">—</span>'}</span>
+          <span class="c c-name"><span class="nm">${esc(p.name)}</span><span class="statline"><span class="stat">${esc(d.status)}</span>${d.upcoming ? `<span class="badge up">Upcoming</span>` : ""}${endingFlag(d)}</span>${d.dateText ? `<span class="dates">${esc(d.dateText)}</span>` : ""}</span>
+          <span class="c c-role">${esc(p.roles.join(", ")) || '<span class="dim">—</span>'}${noBio(p) ? `<span class="roletags"><span class="badge nobio" title="This interviewer has no bio yet" aria-label="No interviewer bio">${NOBIO_SVG}No interviewer bio</span></span>` : ""}</span>
           <span class="c c-where">${esc(where) || '<span class="dim">—</span>'}</span>
           <span class="c c-lang">${esc(p.languages.join(", ")) || '<span class="dim">—</span>'}</span>
         </button>${open ? detailHtml(p) : ""}</article>`;
@@ -633,6 +670,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   [["#fRole","role"],["#fCountry","country"],["#fLanguage","language"],["#fProject","project"]].forEach(([sel, key]) => {
     $(sel).onchange = e => { state.filters[key] = e.target.value; render(); };
   });
+  $("#fSort").onchange = e => { state.sort = e.target.value; render(); };
   $("#q").addEventListener("input", renderList);
   $("#list").addEventListener("click", e => {
     const t = e.target.closest("[data-toggle]");
